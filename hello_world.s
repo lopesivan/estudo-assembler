@@ -1,15 +1,21 @@
-section .data                      ; Section declaration
-    hello db 'Hello, world!',0     ; Null-terminated string to be printed
+# hello_world.s - Sintaxe AT&T para GAS (GNU Assembler)
 
-section .text                      ; Code section begins here
-    global _start                  ; Linker needs this to know where to start
+.section .data                     # Section declaration
+    hello: .ascii "Hello, world!\n"  # String sem null terminator
+    hello_len = . - hello          # Comprimento da string
 
-_start:                            ; CORRIGIDO: era '*start:' agora é '_start:'
-    mov eax,4                      ; Specify sys_write system call
-    mov ebx,1                      ; Specify file descriptor 1 is stdout
-    mov ecx,hello                  ; Pass offset of string to print
-    mov edx,13                     ; String length
-    int 0x80                       ; Call kernel
-    mov eax,1                      ; Specify sys_exit system call
-    xor ebx,ebx                    ; Exit code is 0
-    int 0x80                       ; Call kernel
+.section .text                     # Code section begins here
+    .global _start                 # Linker needs this to know where to start
+
+_start:                            # Start of our program
+    # sys_write system call (64-bit)
+    movq $1, %rax                  # System call number for sys_write (64-bit)
+    movq $1, %rdi                  # File descriptor 1 is stdout
+    movq $hello, %rsi              # Message to write
+    movq $hello_len, %rdx          # Message length
+    syscall                        # Call kernel (64-bit)
+
+    # sys_exit system call  
+    movq $60, %rax                 # System call number for sys_exit (64-bit)
+    xorq %rdi, %rdi                # Exit status
+    syscall                        # Call kernel (64-bit)
